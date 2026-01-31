@@ -1,0 +1,24 @@
+[project]
+name = "offer"
+version = "0.1.0"
+description = "Quickly serve a file to a mobile device"
+authors = [{name = "Santiago Lezica"}]
+requires-python = ">=3.10"
+dependencies = [
+]
+
+[project.scripts]
+offer = "offer.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["src"]
