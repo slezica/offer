@@ -41,7 +41,6 @@ def main():
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nDone.")
         server.server_close()
 
 
