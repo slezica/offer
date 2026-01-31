@@ -65,6 +65,8 @@ def main():
     qr.add_data(url)
     qr.print_ascii(tty=sys.stdout.isatty())
 
+    print(f"")
+
     handler = partial(SingleFileHandler, file_path)
     server = ThreadingHTTPServer(("0.0.0.0", args.port), handler)
 
