@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import mimetypes
 import socket
 import sys
 from functools import partial
@@ -28,7 +29,8 @@ class SingleFileHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
+        content_type = mimetypes.guess_type(self.file_path.name)[0] or "application/octet-stream"
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Disposition", f'attachment; filename="{self.file_path.name}"')
         self.send_header("Content-Length", str(self.file_path.stat().st_size))
         self.end_headers()
