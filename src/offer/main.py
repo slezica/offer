@@ -55,13 +55,13 @@ def main():
     ip = get_local_ip()
     url = f"http://{ip}:{args.port}/{file_path.name}"
 
-    print(f"Offering {args.file} at {url}\n")
+    print(f"Offering {file_path}\n")
+    print(f"{file_path.name}")
+    print(f"{url}\n")
 
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_L, border=1)
     qr.add_data(url)
     qr.print_ascii(tty=sys.stdout.isatty())
-
-    print()
 
     handler = partial(SingleFileHandler, file_path)
     server = ThreadingHTTPServer(("0.0.0.0", args.port), handler)
