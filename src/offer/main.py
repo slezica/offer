@@ -7,6 +7,7 @@ import sys
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
+from urllib.parse import quote
 
 import qrcode
 
@@ -54,7 +55,7 @@ class SingleFileHandler(SimpleHTTPRequestHandler):
 
         self.send_response(200)
         self.send_header("Content-Type", content_type)
-        self.send_header("Content-Disposition", f'attachment; filename="{self.file_path.name}"')
+        self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{quote(self.file_path.name)}")
         self.send_header("Content-Length", str(self.file_path.stat().st_size))
         self.end_headers()
 
