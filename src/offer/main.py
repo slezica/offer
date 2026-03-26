@@ -4,6 +4,7 @@ import argparse
 import mimetypes
 import socket
 import sys
+import threading
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -16,6 +17,7 @@ def main():
     parser = argparse.ArgumentParser(description="Serve a file to devices on the local network")
     parser.add_argument("file", type=Path, help="File to serve")
     parser.add_argument("-p", "--port", type=int, default=8088, help="Port to serve on (default: 8088)")
+    parser.add_argument("-1", "--once", action="store_true", help="Quit after handling one request")
     args = parser.parse_args()
 
     if not args.file.is_file():
@@ -36,7 +38,7 @@ def main():
 
     print(f"")
 
-    handler = partial(SingleFileHandler, file_path)
+    handler = partial(SingleFileHandler, file_path, args.once)
     server = ThreadingHTTPServer(("0.0.0.0", args.port), handler)
 
     try:
@@ -46,8 +48,9 @@ def main():
 
 
 class SingleFileHandler(SimpleHTTPRequestHandler):
-    def __init__(self, file_path: Path, *args, **kwargs):
+    def __init__(self, file_path: Path, serve_once: bool, *args, **kwargs):
         self.file_path = file_path
+        self.serve_once = serve_once
         super().__init__(*args, **kwargs)
 
     def do_GET(self):
@@ -59,9 +62,15 @@ class SingleFileHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(self.file_path.stat().st_size))
         self.end_headers()
 
-        with open(self.file_path, "rb") as f:
-            while chunk := f.read(64 * 1024):
-                self.wfile.write(chunk)
+        try:
+            with open(self.file_path, "rb") as f:
+                while chunk := f.read(64 * 1024):
+                    self.wfile.write(chunk)
+        except Exception as e:
+            print(f"Transfer failed: {e}", file=sys.stderr)
+        finally:
+            if self.serve_once:
+                threading.Thread(target=self.server.shutdown).start()
 
     def log_message(self, format, *args):
         print(f"{args[0]}")

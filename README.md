@@ -43,3 +43,6 @@ http://192.168.0.167:8088/file.png
 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 ```
 
+#### Serve exactly once
+
+Use the `-1` flag to serve only one request and exit.
