@@ -66,8 +66,9 @@ class SingleFileHandler(SimpleHTTPRequestHandler):
             with open(self.file_path, "rb") as f:
                 while chunk := f.read(64 * 1024):
                     self.wfile.write(chunk)
+            print(f"{self.requestline} completed")
         except Exception as e:
-            print(f"Transfer failed: {e}", file=sys.stderr)
+            print(f"{self.requestline} failed: {e}", file=sys.stderr)
         finally:
             if self.serve_once:
                 threading.Thread(target=self.server.shutdown).start()
